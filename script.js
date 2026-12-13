@@ -112,7 +112,7 @@
   if(secs.length < 10) return;
   document.body.classList.add('has-side');
   var html = '<div class="sn-head"><b>📑 Розділи</b><span><button class="sn-hide" type="button" title="Сховати вкладку">⇤ Сховати</button><button class="sn-x" aria-label="Закрити">✕</button></span></div>' +
-    '<input class="sn-q" type="search" placeholder="🔍 Знайти розділ…" autocomplete="off"><div class="sn-list">';
+    '<p class="sn-prog"></p><input class="sn-q" type="search" placeholder="🔍 Знайти розділ…" autocomplete="off"><div class="sn-list">';
   var lastGroup = null, items = [];
   secs.forEach(function(s){
     // назва групи — найближчий розділювач перед секцією
@@ -138,6 +138,29 @@
   var shade = document.createElement('div'); shade.className = 'side-shade';
   document.body.appendChild(shade); document.body.appendChild(nav); document.body.appendChild(tab);
   var list = nav.querySelector('.sn-list'), q = nav.querySelector('.sn-q');
+
+  // «Вивчено»: галочка на кожну тему, зберігається в телефоні
+  var DK = 'doneTopics:' + location.pathname.split('/').pop();
+  var done = {}; try{ done = JSON.parse(localStorage.getItem(DK) || '{}'); }catch(e){}
+  function saveDone(){ try{ localStorage.setItem(DK, JSON.stringify(done)); }catch(e){} }
+  function paint(){
+    var n = 0;
+    secs.forEach(function(s){
+      var on = !!done[s.id]; if(on) n++;
+      s.classList.toggle('topic-done', on);
+      var b = s.querySelector('.done-btn'); if(b) b.innerHTML = on ? '✅ Вивчено — зняти позначку' : '☐ Позначити тему як вивчену';
+      var a = list.querySelector('.sn-item[href="#' + s.id + '"]'); if(a) a.classList.toggle('done', on);
+    });
+    nav.querySelector('.sn-prog').innerHTML = '✅ Вивчено: <b>' + n + '</b> з ' + secs.length +
+      '<span class="sn-bar"><i style="width:' + Math.round(n * 100 / secs.length) + '%"></i></span>';
+  }
+  secs.forEach(function(s){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'done-btn';
+    b.addEventListener('click', function(){ if(done[s.id]) delete done[s.id]; else done[s.id] = Date.now(); saveDone(); paint(); });
+    s.appendChild(b);
+  });
+  paint();
   // far sections are laid out lazily, so the first jump can land short: correct until it settles
   function jump(t){
     var n = 0;
