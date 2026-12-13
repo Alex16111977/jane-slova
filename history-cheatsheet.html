@@ -6031,7 +6031,7 @@
   document.getElementById('znoBtn').addEventListener('click',function(){
     if(window.ZNO_TASKS)return zstart();
     var b=this; b.textContent='⏳ Завантажую…';
-    var s=document.createElement('script'); s.src=ZJS+'?v=2';
+    var s=document.createElement('script'); s.src=ZJS+'?v=3';
     s.onload=function(){b.textContent='🎯 Завдання ЗНО';zstart();};
     s.onerror=function(){b.textContent='🎯 Завдання ЗНО';alert('Не вдалося завантажити завдання — перевір інтернет.');};
     document.head.appendChild(s);
