@@ -48,3 +48,47 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav.toc[id]'), initScrollspy);
 })();
+
+/* Завдання ЗНО: відповідь прихована, доки не обереш варіант або не натиснеш кнопку */
+(function(){
+  var tasks = document.querySelectorAll('.zno-task');
+  Array.prototype.forEach.call(tasks, function(task){
+    if(!task.querySelector('.zno-ans, .zno-ok, .zno-no')) return;
+    // Пояснення після останньої позначки (наприклад, «✗ — це етнографія») теж ховаємо
+    Array.prototype.forEach.call(task.querySelectorAll('.zno-opt'), function(opt){
+      var marks = opt.querySelectorAll('.zno-ok, .zno-no');
+      // Пробіл перед позначкою переносимо всередину неї, щоб не лишалось «книгарням ,»
+      Array.prototype.forEach.call(marks, function(m){
+        var prev = m.previousSibling;
+        if(prev && prev.nodeType === 3 && /\s$/.test(prev.nodeValue)){
+          prev.nodeValue = prev.nodeValue.replace(/\s+$/, '');
+          m.insertBefore(document.createTextNode(' '), m.firstChild);
+        }
+      });
+      var last = marks[marks.length - 1];
+      if(!last || !last.nextSibling) return;
+      var tail = document.createElement('span');
+      tail.className = 'zno-tail';
+      while(last.nextSibling) tail.appendChild(last.nextSibling);
+      if(tail.textContent.trim()) opt.appendChild(tail);
+      else while(tail.firstChild) opt.appendChild(tail.firstChild);
+    });
+    task.classList.add('zno-quiz');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zno-reveal';
+    btn.textContent = 'Показати відповідь';
+    var opts = task.querySelector('.zno-opts');
+    var anchor = opts || task.querySelector('.zno-q');
+    anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+    function reveal(){ task.classList.add('zno-shown'); btn.remove(); }
+    btn.addEventListener('click', reveal);
+    if(opts) Array.prototype.forEach.call(opts.querySelectorAll('.zno-opt'), function(opt){
+      opt.addEventListener('click', function(){
+        if(task.classList.contains('zno-shown')) return;
+        opt.classList.add('zno-picked');
+        reveal();
+      });
+    });
+  });
+})();

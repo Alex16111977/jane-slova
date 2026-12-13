@@ -338,3 +338,17 @@ sub{bottom:-0.25em;}
 .lt-subtopic:first-child{margin-top:8px;}
 .lt-part ul,.lt-part ol{margin-bottom:10px;}
 .lt-part ul:last-child,.lt-part ol:last-child{margin-bottom:0;}
+/* Завдання ЗНО у режимі «спочатку подумай» */
+.zno-quiz:not(.zno-shown) .zno-ok,
+.zno-quiz:not(.zno-shown) .zno-no,
+.zno-quiz:not(.zno-shown) .zno-tail,
+.zno-quiz:not(.zno-shown) .zno-ans,
+.zno-quiz:not(.zno-shown) .zno-note,
+.zno-quiz:not(.zno-shown) .zno-how{display:none;}
+.zno-quiz:not(.zno-shown) .zno-opt.zno-right{background:none;}
+.zno-quiz:not(.zno-shown) .zno-opt.zno-right b{color:var(--sub);}
+.zno-quiz:not(.zno-shown) .zno-opt{cursor:pointer;}
+.zno-quiz:not(.zno-shown) .zno-opt:hover{background:#f4f2ec;}
+.zno-opt.zno-picked:not(.zno-right){background:#fbeaea;}
+.zno-reveal{font:inherit;font-size:14px;font-weight:600;color:var(--accent-ink);background:#f1f5ff;border:1px solid #d7e1fb;border-radius:10px;padding:6px 14px;margin:2px 0 4px;cursor:pointer;}
+.zno-reveal:hover{background:#e4ecff;}
