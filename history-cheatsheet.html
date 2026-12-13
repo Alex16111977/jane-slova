@@ -6,7 +6,7 @@
 <title>Шпаргалка: історія України — НМТ 2027</title>
 <meta name="description" content="Уся історія України коротко: головне, дати, схеми, пастки й картки для повторення з телефона.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 <style>
 .cs-wrap{max-width:720px;margin:0 auto;padding:0 14px;}
 .cs-bar{position:sticky;top:0;z-index:50;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);}
@@ -30,7 +30,12 @@
 .zq-opt b{color:var(--accent);margin-right:6px;}
 .zq-opt .zq-full{display:none;font-size:14px;color:var(--sub);margin-top:4px;}
 .zq-done .zq-opt{cursor:default;}
-.zq-done .zq-opt .zq-full{display:block;}
+.zq-why .zq-opt .zq-full{display:block;}
+.zq-whybtn{width:100%;margin:8px 0 2px;border:1.5px solid #d8c8f3;background:var(--mnemo-bg);color:var(--mnemo);font-weight:700;border-radius:12px;padding:11px;font-size:15px;cursor:pointer;}
+.zq-why .zq-whybtn{display:none;}
+.zq-whytext{display:none;background:var(--gold-bg);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:8px;}
+.zq-why .zq-whytext{display:block;}
+.zq-whytext:empty{display:none !important;}
 .zq-opt.sel{border-color:var(--accent);}
 .zq-multi{font-size:14px;color:var(--gold);font-weight:700;}
 .zq-img{display:block;max-width:100%;border-radius:12px;margin-top:10px;}
@@ -5896,13 +5901,13 @@
     <div class="zq-head"><span id="zqScore"></span><button class="zq-x" id="zqClose" aria-label="Закрити">✕</button></div>
     <p class="zq-q" id="zqQ"></p>
     <div id="zqOpts"></div>
-    <div class="zq-after" id="zqAfter"><p class="zq-note" id="zqNote"></p><p class="zq-from" id="zqFrom"></p>
+    <div class="zq-after" id="zqAfter"><p class="zq-note" id="zqNote"></p><button class="zq-whybtn" id="zqWhyBtn">❓ Чому так? Показати пояснення</button><p class="zq-whytext" id="zqWhy"></p><p class="zq-from" id="zqFrom"></p>
       <button class="cs-btn" id="zqNext">Далі →</button></div>
   </div>
 </div>
 <button id="toTop" class="to-top" aria-label="Нагору">↑</button>
 <script src="glossary.js?v=6"></script>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 <script>
 (function(){
   var KEY='histCheatDone', PAGE='history-notes.html', ZJS='history-zno.js', SKIPW=[];
@@ -5991,7 +5996,7 @@
     zq.classList.add('on'); document.body.style.overflow='hidden'; znext();
   }
   function znext(){
-    var box=zq.querySelector('.zq-box'); box.classList.remove('zq-done'); zq.scrollTop=0;
+    var box=zq.querySelector('.zq-box'); box.classList.remove('zq-done'); box.classList.remove('zq-why'); zq.scrollTop=0;
     zcur=zdeck.shift();
     if(!zcur){document.getElementById('zqQ').textContent='🎉 Завдання в цьому розділі закінчились!';document.getElementById('zqOpts').innerHTML='';return;}
     document.getElementById('zqScore').textContent='Правильно: '+zok+' з '+zall+' · залишилось '+zdeck.length;
@@ -6012,13 +6017,16 @@
     zpicked.forEach(function(x){if(zcur.r.indexOf(x)<0)btns[x].classList.add('bad');});
     zcur.r.forEach(function(x){btns[x].classList.add('ok');}); box.classList.add('zq-done');
     var right=zcur.r.map(function(x){return zcur.l[x];}).join(', ');
-    document.getElementById('zqNote').innerHTML=(good?'✅ Правильно! ':'❌ Правильна відповідь — '+right+'. ')+zcur.n;
+    document.getElementById('zqNote').innerHTML=good?'✅ Правильно!':'❌ Неправильно. Правильна відповідь — '+right+'.';
+    document.getElementById('zqWhy').innerHTML=zcur.n||'';
+    if(window.Gloss)Gloss.applyPage(document.getElementById('zqWhy'), SKIPW.indexOf(zcur.s)>-1);
     var tp=document.querySelector('.cs-topic[data-id="'+zcur.s+'"] .t');
     document.getElementById('zqFrom').innerHTML='Тема: <a href="'+PAGE+'#'+zcur.s+'">'+(zcur.t||(tp?tp.textContent:'відкрити тему'))+'</a>';
     document.getElementById('zqScore').textContent='Правильно: '+zok+' з '+zall+' · залишилось '+zdeck.length;
     setTimeout(function(){document.getElementById('zqAfter').scrollIntoView({behavior:'smooth',block:'end'});},150);
   }
   document.getElementById('zqNext').addEventListener('click',znext);
+  document.getElementById('zqWhyBtn').addEventListener('click',function(){zq.querySelector('.zq-box').classList.add('zq-why');});
   document.getElementById('zqClose').addEventListener('click',function(){zq.classList.remove('on');document.body.style.overflow='';});
   document.getElementById('znoBtn').addEventListener('click',function(){
     if(window.ZNO_TASKS)return zstart();

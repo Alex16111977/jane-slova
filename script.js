@@ -81,7 +81,20 @@
     var opts = task.querySelector('.zno-opts');
     var anchor = opts || task.querySelector('.zno-q');
     anchor.parentNode.insertBefore(btn, anchor.nextSibling);
-    function reveal(){ task.classList.add('zno-shown'); btn.remove(); }
+    // «Чому так?»: пояснення відкривається окремою кнопкою, щоб спершу самій подумати над помилкою
+    var hasWhy = task.querySelector('.zno-tail, .zno-note, .zno-how');
+    function reveal(){
+      task.classList.add('zno-shown'); btn.remove();
+      if(!hasWhy) return;
+      var why = document.createElement('button');
+      why.type = 'button';
+      why.className = 'zno-reveal zno-whybtn';
+      why.textContent = '❓ Чому так? Показати пояснення';
+      var ans = task.querySelector('.zno-ans');
+      var at = ans || task.querySelector('.zno-opts') || task.querySelector('.zno-q');
+      at.parentNode.insertBefore(why, at.nextSibling);
+      why.addEventListener('click', function(){ task.classList.add('zno-why'); why.remove(); });
+    }
     btn.addEventListener('click', reveal);
     if(opts) Array.prototype.forEach.call(opts.querySelectorAll('.zno-opt'), function(opt){
       opt.addEventListener('click', function(){
