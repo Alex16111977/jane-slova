@@ -352,3 +352,18 @@ sub{bottom:-0.25em;}
 .zno-opt.zno-picked:not(.zno-right){background:#fbeaea;}
 .zno-reveal{font:inherit;font-size:14px;font-weight:600;color:var(--accent-ink);background:#f1f5ff;border:1px solid #d7e1fb;border-radius:10px;padding:6px 14px;margin:2px 0 4px;cursor:pointer;}
 .zno-reveal:hover{background:#e4ecff;}
+
+/* glossary: dotted words open a meaning card */
+.gw{text-decoration:underline dotted var(--mnemo);text-decoration-thickness:2px;text-underline-offset:3px;cursor:help;border-radius:3px;}
+.gw:hover,.gw:focus{background:var(--mnemo-bg);outline:none;}
+.gloss-sheet{position:fixed;inset:0;z-index:300;background:rgba(26,24,33,.45);display:none;align-items:flex-end;justify-content:center;}
+.gloss-sheet.on{display:flex;}
+.gs-card{position:relative;background:var(--paper);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 20px 26px;box-shadow:0 -8px 30px rgba(0,0,0,.18);max-height:80vh;overflow-y:auto;font-size:16.5px;line-height:1.55;}
+@media (min-width:700px){.gloss-sheet{align-items:center;}.gs-card{border-radius:20px;}}
+.gs-close{position:absolute;top:12px;right:12px;border:none;background:var(--bg);border-radius:10px;font-size:17px;padding:5px 11px;cursor:pointer;}
+.gs-word{font-family:Georgia,serif;font-size:22px;font-weight:700;color:var(--mnemo);margin:0 34px 8px 0;}
+.gs-mean{margin:0 0 10px;}
+.gs-ex,.gs-memo{background:var(--bg);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:15px;}
+.gs-memo{background:var(--mnemo-bg);}
+.gs-note{font-size:13px;color:var(--sub);margin:10px 0 8px;}
+.gs-know{border:none;background:var(--green-bg);color:var(--green);font-weight:700;border-radius:12px;padding:11px 14px;font-size:15px;cursor:pointer;width:100%;}
