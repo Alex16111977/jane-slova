@@ -404,3 +404,11 @@ sub{bottom:-0.25em;}
 .side-min .side-tab{padding:14px 0;width:9px;opacity:.45;border-radius:0 8px 8px 0;font-size:0;gap:0;box-shadow:none;}
 .side-min .side-tab span{display:none;}
 .side-min .side-tab:hover{opacity:.8;}
+
+/* pictures from the course */
+.lt-pics{background:var(--paper);}
+.pics{display:grid;grid-template-columns:1fr;gap:14px;}
+@media (min-width:640px){.pics{grid-template-columns:1fr 1fr;}}
+.pics figure{margin:0;background:var(--bg);border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+.pics img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#fff;}
+.pics figcaption{font-size:14px;line-height:1.5;padding:8px 11px 10px;color:var(--ink);}
