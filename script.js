@@ -105,3 +105,93 @@
     });
   });
 })();
+
+/* Бічна вкладка «Розділи»: усі розділи сторінки списком з пошуком, перехід одним дотиком */
+(function(){
+  var secs = Array.prototype.filter.call(document.querySelectorAll('section.block[id]'), function(s){ return s.querySelector('h2'); });
+  if(secs.length < 10) return;
+  document.body.classList.add('has-side');
+  var html = '<div class="sn-head"><b>📑 Розділи</b><span><button class="sn-hide" type="button" title="Сховати вкладку">⇤ Сховати</button><button class="sn-x" aria-label="Закрити">✕</button></span></div>' +
+    '<input class="sn-q" type="search" placeholder="🔍 Знайти розділ…" autocomplete="off"><div class="sn-list">';
+  var lastGroup = null, items = [];
+  secs.forEach(function(s){
+    // назва групи — найближчий розділювач перед секцією
+    var g = null, el = s;
+    while(el && !g){
+      el = el.previousElementSibling || (el.parentNode && el.parentNode !== document.body ? el.parentNode : null);
+      if(el && el.classList && el.classList.contains('group-divider')) g = el.textContent.trim();
+      if(el && el.querySelector && !g){
+        var ds = el.querySelectorAll ? el.querySelectorAll('.group-divider') : [];
+        if(ds.length && el !== s.parentNode) g = ds[ds.length - 1].textContent.trim();
+      }
+    }
+    if(g && g !== lastGroup){ html += '<p class="sn-group">' + g + '</p>'; lastGroup = g; }
+    var h = s.querySelector('h2'), num = h.querySelector('.num');
+    var title = h.textContent.replace(num ? num.textContent : '', '').trim();
+    html += '<a class="sn-item" href="#' + s.id + '">' + (num ? '<span class="sn-num">' + num.textContent + '</span>' : '') + '<span>' + title.replace(/</g, '&lt;') + '</span></a>';
+  });
+  html += '</div>';
+  var nav = document.createElement('nav');
+  nav.className = 'side-nav'; nav.setAttribute('aria-label', 'Розділи сторінки'); nav.innerHTML = html;
+  var tab = document.createElement('button');
+  tab.className = 'side-tab'; tab.type = 'button'; tab.innerHTML = '📑<span>Розділи</span>';
+  var shade = document.createElement('div'); shade.className = 'side-shade';
+  document.body.appendChild(shade); document.body.appendChild(nav); document.body.appendChild(tab);
+  var list = nav.querySelector('.sn-list'), q = nav.querySelector('.sn-q');
+  // far sections are laid out lazily, so the first jump can land short: correct until it settles
+  function jump(t){
+    var n = 0;
+    (function step(){
+      t.scrollIntoView({behavior:'instant', block:'start'});
+      var top = t.getBoundingClientRect().top;
+      if(++n < 12 && Math.abs(top) > 80) requestAnimationFrame(function(){ setTimeout(step, 40); });
+    })();
+    setTimeout(function(){ if(Math.abs(t.getBoundingClientRect().top) > 80) t.scrollIntoView({behavior:'instant', block:'start'}); }, 600);
+  }
+  function open(){ document.body.classList.add('side-open'); var a = list.querySelector('.sn-item.on'); if(a) a.scrollIntoView({block:'center'}); }
+  function close(){ document.body.classList.remove('side-open'); }
+  // «Сховати»: вкладка стає тонкою смужкою біля краю (а широка бічна панель згортається); вибір запам'ятовується
+  var MINK = 'sideNavHidden';
+  function setMin(on){
+    document.body.classList.toggle('side-min', on);
+    try{ on ? localStorage.setItem(MINK, '1') : localStorage.removeItem(MINK); }catch(e){}
+  }
+  try{ if(localStorage.getItem(MINK)) document.body.classList.add('side-min'); }catch(e){}
+  nav.querySelector('.sn-hide').addEventListener('click', function(){ close(); setMin(true); });
+  tab.addEventListener('click', function(){
+    if(document.body.classList.contains('side-min')){ setMin(false); return; }
+    open();
+  });
+  shade.addEventListener('click', close);
+  nav.querySelector('.sn-x').addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  list.addEventListener('click', function(e){
+    var a = e.target.closest('.sn-item'); if(!a) return;
+    e.preventDefault();
+    var t = document.getElementById(a.getAttribute('href').slice(1));
+    close();
+    if(t){ jump(t); history.replaceState(null, '', '#' + t.id); }
+  });
+  q.addEventListener('input', function(){
+    var s = q.value.trim().toLowerCase();
+    Array.prototype.forEach.call(list.children, function(el){
+      if(el.classList.contains('sn-item')) el.style.display = !s || el.textContent.toLowerCase().indexOf(s) > -1 ? '' : 'none';
+      else el.style.display = s ? 'none' : '';
+    });
+  });
+  // підсвічуємо розділ, який зараз на екрані
+  if('IntersectionObserver' in window){
+    var links = {};
+    Array.prototype.forEach.call(list.querySelectorAll('.sn-item'), function(a){ links[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var a = links[en.target.id]; if(!a) return;
+        var old = list.querySelector('.sn-item.on'); if(old) old.classList.remove('on');
+        a.classList.add('on');
+        if(window.innerWidth >= 1400) { var r = a.getBoundingClientRect(), lr = list.getBoundingClientRect(); if(r.top < lr.top || r.bottom > lr.bottom) a.scrollIntoView({block:'center'}); }
+      });
+    }, {rootMargin:'-40% 0px -55% 0px'});
+    secs.forEach(function(s){ io.observe(s); });
+  }
+})();

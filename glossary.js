@@ -4,7 +4,7 @@
 // data-words-skip lists blocks where a rare-word hint would give a task's answer away.
 // Data: gloss-history.js / gloss-lang.js set window.GLOSS_DATA[scope] = [[regex, word, meaning, example, memo], ...].
 (function () {
-  var V = '6', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
+  var V = '7', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
   var MY = 'glossMyWords';
   var B = '(?<![\\p{L}\\p{N}’\'ʼ])', E = '(?![\\p{L}\\p{N}’\'ʼ])';
   var SKIP = /^(H1|H2|H3|H4|SCRIPT|STYLE|BUTTON|A|NAV|TITLE|TEXTAREA|INPUT|SELECT|SUMMARY|IMG)$/;
@@ -163,9 +163,17 @@
     var a = b.getAttribute('data-gloss'), w = b.getAttribute('data-words');
     var roots = document.querySelectorAll(b.getAttribute('data-gloss-in') || 'section, .cs-wrap');
     if (!roots.length) roots = [document.body];
-    Array.prototype.forEach.call(roots, function (r) {
+    function run(r) {
+      if (r.__gl) return; r.__gl = 1;
       if (a) apply(r, a);
       if (w) apply(r, w, b.getAttribute('data-words-skip'));
-    });
+    }
+    // only the part of the page near the screen is processed, so long pages stay fast
+    if ('IntersectionObserver' in window && roots.length > 1) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); run(en.target); } });
+      }, { rootMargin: '1200px 0px' });
+      Array.prototype.forEach.call(roots, function (r) { io.observe(r); });
+    } else Array.prototype.forEach.call(roots, run);
   });
 })();
