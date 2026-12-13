@@ -6,7 +6,7 @@
 <title>Шпаргалка: українська мова — НМТ 2027</title>
 <meta name="description" content="Усі правила української мови коротко: головне, схеми, пастки й картки для повторення з телефона.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <style>
 .cs-wrap{max-width:720px;margin:0 auto;padding:0 14px;}
 .cs-bar{position:sticky;top:0;z-index:50;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);}
@@ -95,7 +95,7 @@
 .quiz-from a{color:#cfd8ff;}
 </style>
 </head>
-<body data-gloss="lang" data-words="ukr" data-words-skip="[data-id=&quot;ukr-r-paronym&quot;], [data-id=&quot;ukr-r-lexmeaning&quot;], [data-id=&quot;ukr-r-pleonasm&quot;], [data-id=&quot;ukr-r-borrowed&quot;], [data-id=&quot;ukr-r-usage&quot;], [data-id=&quot;ukr-r-lexerrors&quot;], [data-id=&quot;ukr-r-phr-intro&quot;], [data-id=&quot;ukr-r-phr-antique&quot;], [data-id=&quot;ukr-r-phr-biblical&quot;], [data-id=&quot;ukr-r-phr-tips&quot;], [data-id=&quot;ukr-r-phr-context&quot;], [data-id=&quot;ukr-r-phr-antonyms&quot;], [data-id=&quot;ukr-r-phr-synonyms&quot;], [data-id=&quot;ukr-r-synant&quot;]">
+<body data-gloss="lang" data-words="ukr">
 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 <header class="hero">
   <p class="eyebrow"><a href="index.html">НМТ 2027</a></p>
@@ -5381,11 +5381,11 @@
   </div>
 </div>
 <button id="toTop" class="to-top" aria-label="Нагору">↑</button>
-<script src="glossary.js?v=7"></script>
-<script src="script.js?v=7"></script>
+<script src="glossary.js?v=8"></script>
+<script src="script.js?v=8"></script>
 <script>
 (function(){
-  var KEY='ukrCheatDone', PAGE='ukrainian.html', ZJS='ukrainian-zno.js', SKIPW=["ukr-r-paronym", "ukr-r-lexmeaning", "ukr-r-pleonasm", "ukr-r-borrowed", "ukr-r-usage", "ukr-r-lexerrors", "ukr-r-phr-intro", "ukr-r-phr-antique", "ukr-r-phr-biblical", "ukr-r-phr-tips", "ukr-r-phr-context", "ukr-r-phr-antonyms", "ukr-r-phr-synonyms", "ukr-r-synant"];
+  var KEY='ukrCheatDone', PAGE='ukrainian.html', ZJS='ukrainian-zno.js', SKIPW=[];
   var done={}; try{done=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
   var topics=[].slice.call(document.querySelectorAll('.cs-topic'));
   var q=document.getElementById('q'), cat='';
@@ -5506,7 +5506,7 @@
   document.getElementById('znoBtn').addEventListener('click',function(){
     if(window.ZNO_TASKS)return zstart();
     var b=this; b.textContent='⏳ Завантажую…';
-    var s=document.createElement('script'); s.src=ZJS;
+    var s=document.createElement('script'); s.src=ZJS+'?v=2';
     s.onload=function(){b.textContent='🎯 Завдання ЗНО';zstart();};
     s.onerror=function(){b.textContent='🎯 Завдання ЗНО';alert('Не вдалося завантажити завдання — перевір інтернет.');};
     document.head.appendChild(s);

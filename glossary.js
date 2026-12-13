@@ -4,7 +4,7 @@
 // data-words-skip lists blocks where a rare-word hint would give a task's answer away.
 // Data: gloss-history.js / gloss-lang.js set window.GLOSS_DATA[scope] = [[regex, word, meaning, example, memo], ...].
 (function () {
-  var V = '7', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
+  var V = '8', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
   var MY = 'glossMyWords';
   var B = '(?<![\\p{L}\\p{N}’\'ʼ])', E = '(?![\\p{L}\\p{N}’\'ʼ])';
   var SKIP = /^(H1|H2|H3|H4|SCRIPT|STYLE|BUTTON|A|NAV|TITLE|TEXTAREA|INPUT|SELECT|SUMMARY|IMG)$/;

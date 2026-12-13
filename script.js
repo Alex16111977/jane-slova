@@ -82,7 +82,7 @@
     var anchor = opts || task.querySelector('.zno-q');
     anchor.parentNode.insertBefore(btn, anchor.nextSibling);
     // «Чому так?»: пояснення відкривається окремою кнопкою, щоб спершу самій подумати над помилкою
-    var hasWhy = task.querySelector('.zno-tail, .zno-note, .zno-how');
+    var hasWhy = task.querySelector('.zno-tail, .zno-note, .zno-how, .zno-deep');
     function reveal(){
       task.classList.add('zno-shown'); btn.remove();
       if(!hasWhy) return;

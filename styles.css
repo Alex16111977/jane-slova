@@ -354,7 +354,10 @@ sub{bottom:-0.25em;}
 .zno-reveal:hover{background:#e4ecff;}
 .zno-quiz.zno-shown:not(.zno-why) .zno-tail,
 .zno-quiz.zno-shown:not(.zno-why) .zno-note,
-.zno-quiz.zno-shown:not(.zno-why) .zno-how{display:none;}
+.zno-quiz.zno-shown:not(.zno-why) .zno-how,
+.zno-quiz:not(.zno-why) .zno-deep{display:none;}
+.zno-deep{font-size:14.5px;line-height:1.6;background:var(--mnemo-bg);border:1px solid #e2d6f6;border-radius:10px;padding:10px 14px;margin:8px 0 0;color:var(--ink);}
+.zno-deep b{color:var(--mnemo);}
 .zno-whybtn{display:block;margin-top:6px;background:var(--mnemo-bg);border-color:#d8c8f3;color:var(--mnemo);}
 
 /* glossary: dotted words open a meaning card */
