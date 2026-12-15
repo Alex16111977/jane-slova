@@ -6,7 +6,7 @@
 <title>Шпаргалка: українська мова — НМТ 2027</title>
 <meta name="description" content="Усі правила української мови коротко: головне, схеми, пастки й картки для повторення з телефона.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <style>
 .cs-wrap{max-width:720px;margin:0 auto;padding:0 14px;}
 .cs-bar{position:sticky;top:0;z-index:50;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);}
@@ -137,6 +137,7 @@
     <button class="cs-btn zno" id="znoBtn">🎯 Завдання ЗНО</button>
   </div>
   <div class="cs-actions"><button class="cs-btn words" id="myWordsBtn">📖 Мої слова</button><button class="cs-btn words alt2" id="allWordsBtn">🔤 Усі слова</button></div>
+  <div class="cs-actions tr-bar" id="trainBar"><button class="cs-btn tr" id="trStress">🎯 Наголоси</button><button class="cs-btn tr" id="trPhr">🧩 Фразеологізми</button><button class="cs-btn tr" id="trPar">🔀 Пароніми</button></div>
   <div class="cs-actions"><button class="cs-btn alt" id="randBtn">🎲 Випадкова тема</button></div>
   <p class="cs-progress" id="prog"></p>
 </div>
@@ -5381,8 +5382,10 @@
   </div>
 </div>
 <button id="toTop" class="to-top" aria-label="Нагору">↑</button>
-<script src="glossary.js?v=9"></script>
+<script src="glossary.js?v=10"></script>
 <script src="script.js?v=9"></script>
+<script src="ukr-trainers-data.js?v=1"></script>
+<script src="ukr-trainers.js?v=1"></script>
 <script>
 (function(){
   var KEY='ukrCheatDone', PAGE='ukrainian.html', ZJS='ukrainian-zno.js', SKIPW=[];
