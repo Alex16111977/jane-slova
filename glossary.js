@@ -4,7 +4,7 @@
 // data-words-skip lists blocks where a rare-word hint would give a task's answer away.
 // Data: gloss-history.js / gloss-lang.js set window.GLOSS_DATA[scope] = [[regex, word, meaning, example, memo], ...].
 (function () {
-  var V = '8', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
+  var V = '9', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
   var MY = 'glossMyWords';
   var B = '(?<![\\p{L}\\p{N}’\'ʼ])', E = '(?![\\p{L}\\p{N}’\'ʼ])';
   var SKIP = /^(H1|H2|H3|H4|SCRIPT|STYLE|BUTTON|A|NAV|TITLE|TEXTAREA|INPUT|SELECT|SUMMARY|IMG)$/;
@@ -83,7 +83,7 @@
   }
 
   // bottom sheet with the meaning
-  var sheet;
+  var sheet, shown, peopleLoading;
   function esc(s) { return String(s || '').replace(/[&<>]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]; }); }
   function open(scope, i) {
     var t = (data()[scope] || [])[i];
@@ -100,12 +100,32 @@
         if (k) { var mm = my(); delete mm[k.getAttribute('data-k')]; saveMy(mm); close(); }
       });
     }
+    var pe = (window.GLOSS_PEOPLE || {})[key], ph = '';
+    if (pe) {
+      var pics = pe.p.filter(function (x) { return x[1]; });
+      if (pics.length) ph += '<div class="gs-people">' + pics.map(function (x) {
+        return '<figure><img loading="lazy" alt="' + esc(x[0]) + '" src="' + esc(x[1]) + '"><figcaption>' + esc(x[0]) + '</figcaption></figure>';
+      }).join('') + '</div>';
+      if (pe.f) ph += '<p class="gs-full">' + esc(t[1]) + ' = ' + esc(pe.f) + '</p>';
+      if (pe.k) ph += '<p class="gs-kid"><b>🙂 ' + (pe.w ? 'Що це' : 'Хто це') + ', коротко:</b> ' + esc(pe.k) + '</p>';
+    }
+    shown = key;
     sheet.innerHTML = '<div class="gs-card"><button class="gs-close" aria-label="Закрити">✕</button>' +
-      '<p class="gs-word">' + esc(t[1]) + '</p><p class="gs-mean">' + esc(t[2]) + '</p>' +
+      '<p class="gs-word">' + esc(t[1]) + '</p>' + ph + '<p class="gs-mean">' + esc(t[2]) + '</p>' +
       (t[3] ? '<p class="gs-ex"><b>Приклад:</b> ' + esc(t[3]) + '</p>' : '') +
       (t[4] ? '<p class="gs-memo"><b>💡 Як запам’ятати:</b> ' + esc(t[4]) + '</p>' : '') +
       '<p class="gs-note">Слово додано в «📖 Мої слова» — повториш його в шпаргалці.</p>' +
       '<button class="gs-know" data-k="' + key + '">✓ Я це вже знаю</button></div>';
+    var wp = pe && pe.p.filter(function (x) { return x[2]; })[0];
+    if (wp) sheet.querySelector('.gs-card').insertAdjacentHTML('beforeend', '<p class="gs-src">Фото: <a href="https://uk.wikipedia.org/wiki/' + encodeURIComponent(wp[2]) + '" target="_blank" rel="noopener">Вікіпедія</a></p>');
+    // people photos and short story live in gloss-people.js, loaded on the first tap of a name
+    if (!window.GLOSS_PEOPLE && t[5] && !peopleLoading) {
+      peopleLoading = 1;
+      var ps = document.createElement('script');
+      ps.src = 'gloss-people.js?v=' + V;
+      ps.onload = function () { if (shown === key && sheet.classList.contains('on')) open(scope, i); };
+      document.head.appendChild(ps);
+    }
     sheet.classList.add('on');
   }
   function close() { if (sheet) sheet.classList.remove('on'); }

@@ -372,6 +372,13 @@ sub{bottom:-0.25em;}
 .gs-mean{margin:0 0 10px;}
 .gs-ex,.gs-memo{background:var(--bg);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:15px;}
 .gs-memo{background:var(--mnemo-bg);}
+.gs-people{display:flex;gap:10px;margin:4px 0 10px;flex-wrap:wrap;}
+.gs-people figure{margin:0;flex:0 1 130px;text-align:center;}
+.gs-people img{width:100%;height:160px;object-fit:cover;object-position:50% 20%;border-radius:12px;background:var(--bg);display:block;}
+.gs-people figcaption{font-size:13px;color:var(--muted,#666);margin-top:4px;line-height:1.3;}
+.gs-kid{background:#eef6ff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:16px;}
+.gs-full{font-weight:700;color:var(--mnemo);margin:-4px 0 10px;}
+.gs-src{font-size:12px;color:var(--muted,#888);margin:10px 0 0;}
 .gs-note{font-size:13px;color:var(--sub);margin:10px 0 8px;}
 .gs-know{border:none;background:var(--green-bg);color:var(--green);font-weight:700;border-radius:12px;padding:11px 14px;font-size:15px;cursor:pointer;width:100%;}
 
