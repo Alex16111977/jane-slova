@@ -4,7 +4,7 @@
 // data-words-skip lists blocks where a rare-word hint would give a task's answer away.
 // Data: gloss-history.js / gloss-lang.js set window.GLOSS_DATA[scope] = [[regex, word, meaning, example, memo], ...].
 (function () {
-  var V = '10', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
+  var V = '13', FILES = { history: 'gloss-history.js?v=' + V, lang: 'gloss-lang.js?v=' + V, ukr: 'gloss-lang.js?v=' + V };
   var MY = 'glossMyWords';
   var B = '(?<![\\p{L}\\p{N}’\'ʼ])', E = '(?![\\p{L}\\p{N}’\'ʼ])';
   var SKIP = /^(H1|H2|H3|H4|SCRIPT|STYLE|BUTTON|A|NAV|TITLE|TEXTAREA|INPUT|SELECT|SUMMARY|IMG)$/;
@@ -83,9 +83,24 @@
   }
 
   // bottom sheet with the meaning
-  var sheet, shown, peopleLoaded = {};
+  var sheet, shown, lastEl, peopleLoaded = {};
   function esc(s) { return String(s || '').replace(/[&<>]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]; }); }
-  function open(scope, i) {
+  // text right before and after a tapped word, to tell apart people with the same surname
+  function around(el) {
+    var out = ['', '', '', ''];
+    if (!el || !el.parentNode) return out;
+    var blk = el.closest('p, li, td, th, .zno-q, .zno-opt, .lt-card, div') || el.parentNode;
+    try {
+      var r = document.createRange();
+      r.setStart(blk, 0); r.setEnd(el, 0); out[0] = r.toString().slice(-100);
+      r.setStart(el, el.childNodes.length); r.setEnd(blk, blk.childNodes.length); out[1] = r.toString().slice(0, 80); out[2] = blk.textContent; r.setStart(blk, 0); r.setEnd(el, 0); out[3] = r.toString();
+    } catch (e) {}
+    return out;
+  }
+  function figure(x) {
+    return '<figure><img loading="lazy" alt="' + esc(x[0]) + '" src="' + esc(x[1]) + '"><figcaption>' + esc(x[0]) + '</figcaption></figure>';
+  }
+  function open(scope, i, el) {
     var t = (data()[scope] || [])[i];
     if (!t) return;
     var key = scope + ':' + t[1], m = my();
@@ -100,23 +115,59 @@
         if (k) { var mm = my(); delete mm[k.getAttribute('data-k')]; saveMy(mm); close(); }
       });
     }
-    var pe = (window.GLOSS_PEOPLE || {})[key], ph = '';
-    if (pe) {
+    var pe = (window.GLOSS_PEOPLE || {})[key], ph = '', mean = t[2];
+    if (el) lastEl = el; else el = lastEl;
+    if (pe && pe.x) {
+      // several different people share this word: pick the one the text means, else show each apart
+      var ar = around(el);
+      function hits(b4, af) {
+        return pe.x.filter(function (x) {
+          try { return (x.cb && new RegExp(x.cb, 'iu').test(b4)) || (x.ca && new RegExp(x.ca, 'iu').test(af)); } catch (e) { return false; }
+        });
+      }
+      // a name or initial right next to the word decides first; the wider text only if that is not enough
+      var hit = hits(ar[0].slice(-25), ar[1].slice(0, 20));
+      if (hit.length !== 1) hit = hits(ar[0], ar[1]);
+      if (hit.length !== 1 && ar[2]) {
+        // the full name said earlier in the same paragraph: «Михайло Левицький … Левицький»
+        // the nearest full name before the tap wins; if none before, the one after
+        var sur = t[1].slice(0, 5).toLowerCase(), b4 = ar[3].toLowerCase(), txt = ar[2].toLowerCase(), best = null, bi = -1, after = [];
+        pe.x.forEach(function (x) {
+          var first = x.n.split(' ')[0].toLowerCase().slice(0, 4);
+          if (first.length < 3 || sur === first) return;
+          var re = new RegExp(first + '\\S*\\s+' + sur, 'g'), m2, last = -1;
+          while ((m2 = re.exec(b4))) last = m2.index;
+          if (last > bi) { bi = last; best = x; }
+          else if (last < 0 && new RegExp(first + '\\S*\\s+' + sur).test(txt)) after.push(x);
+        });
+        if (best) hit = [best]; else if (after.length === 1) hit = after;
+      }
+      var one = hit.length === 1 ? hit[0] : pe.x.length === 1 ? pe.x[0] : null;
+      if (one) {
+        if (one.img) ph += '<div class="gs-people">' + figure([one.n, one.img]) + '</div>';
+        if (one.kid) ph += '<p class="gs-kid"><b>🙂 Хто це, коротко:</b> ' + esc(one.kid) + '</p>';
+        mean = one.m || mean;
+      } else {
+        ph += '<p class="gs-many">Під цим ім’ям у конспекті трапляються різні люди — дивись, хто з них підходить:</p>' + pe.x.map(function (x) {
+          return '<div class="gs-person">' + (x.img ? '<div class="gs-people">' + figure([x.n, x.img]) + '</div>' : '<p class="gs-pname">' + esc(x.n) + '</p>') +
+            (x.kid ? '<p class="gs-kid"><b>🙂 ' + esc(x.n) + ':</b> ' + esc(x.kid) + '</p>' : '') + (x.m ? '<p class="gs-mean">' + esc(x.m) + '</p>' : '') + '</div>';
+        }).join('');
+        mean = '';
+      }
+    } else if (pe) {
       var pics = pe.p.filter(function (x) { return x[1]; });
-      if (pics.length) ph += '<div class="gs-people">' + pics.map(function (x) {
-        return '<figure><img loading="lazy" alt="' + esc(x[0]) + '" src="' + esc(x[1]) + '"><figcaption>' + esc(x[0]) + '</figcaption></figure>';
-      }).join('') + '</div>';
+      if (pics.length) ph += '<div class="gs-people">' + pics.map(figure).join('') + '</div>';
       if (pe.f) ph += '<p class="gs-full">' + esc(t[1]) + ' = ' + esc(pe.f) + '</p>';
       if (pe.k) ph += '<p class="gs-kid"><b>🙂 ' + (pe.w === 2 ? 'Що сталося' : pe.w ? 'Що це' : 'Хто це') + ', коротко:</b> ' + esc(pe.k) + '</p>';
     }
     shown = key;
     sheet.innerHTML = '<div class="gs-card"><button class="gs-close" aria-label="Закрити">✕</button>' +
-      '<p class="gs-word">' + esc(t[1]) + '</p>' + ph + '<p class="gs-mean">' + esc(t[2]) + '</p>' +
+      '<p class="gs-word">' + esc(t[1]) + '</p>' + ph + (mean ? '<p class="gs-mean">' + esc(mean) + '</p>' : '') +
       (t[3] ? '<p class="gs-ex"><b>Приклад:</b> ' + esc(t[3]) + '</p>' : '') +
       (t[4] ? '<p class="gs-memo"><b>💡 Як запам’ятати:</b> ' + esc(t[4]) + '</p>' : '') +
       '<p class="gs-note">Слово додано в «📖 Мої слова» — повториш його в шпаргалці.</p>' +
       '<button class="gs-know" data-k="' + key + '">✓ Я це вже знаю</button></div>';
-    var wp = pe && pe.p.filter(function (x) { return x[2]; })[0];
+    var wp = pe && (pe.x || []).concat(pe.p || []).map(function (x) { return x.wiki ? [x.n, x.img, x.wiki] : x; }).filter(function (x) { return x[2]; })[0];
     if (wp) sheet.querySelector('.gs-card').insertAdjacentHTML('beforeend', '<p class="gs-src">Фото: <a href="https://uk.wikipedia.org/wiki/' + encodeURIComponent(wp[2]) + '" target="_blank" rel="noopener">Вікіпедія</a></p>');
     // photos and short stories live in gloss-people-<subject>.js, loaded on the first tap
     var pf = scope === 'history' ? 'history' : 'lang';
@@ -132,12 +183,12 @@
   function close() { if (sheet) sheet.classList.remove('on'); }
   document.addEventListener('click', function (e) {
     var w = e.target.closest && e.target.closest('.gw');
-    if (w) { e.preventDefault(); e.stopPropagation(); open(w.getAttribute('data-gs'), +w.getAttribute('data-gi')); }
+    if (w) { e.preventDefault(); e.stopPropagation(); open(w.getAttribute('data-gs'), +w.getAttribute('data-gi'), w); }
   }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') close();
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('gw')) {
-      e.preventDefault(); open(e.target.getAttribute('data-gs'), +e.target.getAttribute('data-gi'));
+      e.preventDefault(); open(e.target.getAttribute('data-gs'), +e.target.getAttribute('data-gi'), e.target);
     }
   });
 
