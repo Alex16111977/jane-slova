@@ -236,7 +236,7 @@
   var foldOn = get('lookFold', '1') === '1';
   var parts = [].slice.call(document.querySelectorAll('.lt > .lt-part'));
   parts.forEach(function(p){
-    if (p.classList.contains('lt-why') || p.classList.contains('lt-key') || p.classList.contains('lt-tree') || p.classList.contains('lt-map') || p.classList.contains('lt-war')) return;
+    if (p.classList.contains('lt-why') || p.classList.contains('lt-key') || p.classList.contains('lt-tree') || p.classList.contains('lt-map') || p.classList.contains('lt-war') || p.classList.contains('lt-easy')) return;
     var label = p.querySelector(':scope > .lt-label');
     if (!label) return;
     var body = document.createElement('div');
@@ -302,7 +302,7 @@
     var h = s.querySelector(':scope > h2'); if (!h || !s.querySelector('.lt, .zno-task')) return;
     function wc(el){ return (el.textContent.match(/\S+/g) || []).length; }
     var words = wc(s), tasks = s.querySelectorAll('.zno-task').length;
-    [].forEach.call(s.querySelectorAll('.zno-task, .lt-pics, .lt-cards'), function(x){ words -= wc(x); });
+    [].forEach.call(s.querySelectorAll('.zno-task, .lt-pics, .lt-cards, .lt-easy, .lt-map, .lt-war, .lt-tree'), function(x){ words -= wc(x); });
     var min = Math.max(1, Math.round(words / 180));
     var m = document.createElement('p'); m.className = 'read-meta';
     m.textContent = '⏱ ~' + min + ' хв читання' + (tasks ? ' · ✅ ' + tasks + ' завдань для перевірки' : '');

@@ -666,3 +666,23 @@ html.dark .wr-win.wr-a,html.dark .wr-win.wr-b{color:#16151b;}
   .wr-sides{grid-template-columns:1fr;}
   .wr-vs{text-align:center;}
 }
+
+/* ---- «Простіше: історією й образами» (easy.js) ---- */
+.lt-easy{background:linear-gradient(180deg,#eef6ff,#f6f1ff);border-color:#d6defa;}
+html.dark .lt-easy{background:linear-gradient(180deg,#1b2433,#221d30);border-color:#34405e;}
+.ez-tabs{display:flex;gap:6px;overflow-x:auto;margin:2px 0 10px;padding-bottom:2px;scrollbar-width:none;}
+.ez-tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.92em;cursor:pointer;}
+.ez-tab.ez-on{background:var(--accent);border-color:var(--accent);color:#fff;}
+html.dark .ez-tab.ez-on{color:#16151b;}
+.ez-pane p{margin:0 0 .7em;line-height:1.75;}
+.ez-pane[data-t="imagine"] p{font-style:italic;}
+.ez-pairs{list-style:none;padding:0 !important;margin:0;}
+.ez-pairs li{display:grid;grid-template-columns:1fr auto 1.3fr;gap:8px;align-items:center;padding:8px 10px;margin:0 0 6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;line-height:1.45;}
+.ez-f{font-weight:600;}
+.ez-m{color:var(--sub);font-weight:700;}
+.ez-i{color:var(--mnemo);}
+.ez-now .ez-i{color:var(--basics);}
+@media (max-width:560px){
+  .ez-pairs li{grid-template-columns:1fr;gap:2px;}
+  .ez-m{display:none;}
+}
