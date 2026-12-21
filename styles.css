@@ -727,3 +727,12 @@ html.dark .cs-easy{background:linear-gradient(180deg,#1b2433,#221d30);border-col
 .cs-easy-s{margin:0 0 8px;line-height:1.65;}
 .look-fs{min-width:44px;text-align:center;font-size:.85em;color:var(--sub);font-variant-numeric:tabular-nums;}
 .look-row button:disabled{opacity:.35;cursor:default;}
+
+/* ---- audio (audio.js) ---- */
+.au-bar{margin:8px 0 12px;}
+.au-open{border:1px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;}
+.au-open:hover{background:var(--accent);color:#fff;}
+.au-len{font-weight:400;opacity:.8;}
+.au-box{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.au-box audio{flex:1 1 220px;min-width:0;height:40px;}
+.au-speed{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer;}
