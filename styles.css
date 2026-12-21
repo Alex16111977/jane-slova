@@ -686,3 +686,42 @@ html.dark .ez-tab.ez-on{color:#16151b;}
   .ez-pairs li{grid-template-columns:1fr;gap:2px;}
   .ez-m{display:none;}
 }
+
+/* ---- «Дерево епохи» (hist-tree.js) ---- */
+.et{--tc:#2e7d4f;--tl:#e7f4ea;margin:18px 0 26px;}
+.et-h2{--tc:#b9790e;--tl:#fbf1dc;} .et-h3{--tc:#2451c4;--tl:#e8eefc;} .et-h4{--tc:#a23b72;--tl:#fbeaf3;}
+html.dark .et{--tl:#1d2a22;} html.dark .et-h2{--tl:#2c2518;} html.dark .et-h3{--tl:#1b2440;} html.dark .et-h4{--tl:#33202b;}
+html.dark .et-h1{--tc:#74d39c;} html.dark .et-h2{--tc:#e5ad50;} html.dark .et-h3{--tc:#8aa5ff;} html.dark .et-h4{--tc:#e58bbd;}
+.et-wrap{background:var(--paper);border:2px solid var(--tc);border-radius:16px;padding:12px 14px 6px;box-shadow:var(--shadow);}
+.et-h{cursor:pointer;font-weight:700;font-size:1.08em;color:var(--tc);list-style:none;}
+.et-h::-webkit-details-marker{display:none;}
+.et-sub{display:block;font-weight:400;font-size:.8em;color:var(--sub);margin-top:2px;}
+.et-trunk{list-style:none;padding:0 0 0 26px !important;margin:12px 0 6px;position:relative;}
+.et-trunk::before{content:"";position:absolute;left:9px;top:4px;bottom:4px;width:5px;border-radius:3px;background:linear-gradient(var(--tc),#8a6a3b);}
+.et-br{position:relative;margin:0 0 12px;}
+.et-br::before{content:"";position:absolute;left:-19px;top:15px;width:18px;height:3px;background:var(--tc);border-radius:2px;}
+.et-br::after{content:"";position:absolute;left:-23px;top:10px;width:13px;height:13px;border-radius:50%;background:var(--tc);border:2px solid var(--paper);}
+.et-node{display:inline-block;background:var(--tl);border:1px solid var(--tc);border-radius:12px;padding:5px 10px;color:var(--ink);text-decoration:none;line-height:1.35;}
+.et-node:hover{filter:brightness(.97);}
+.et-n{color:var(--tc);font-weight:700;font-size:.85em;}
+.et-leaves{list-style:none;padding:0 0 0 12px !important;margin:5px 0 0;border-left:2px dotted var(--tc);}
+.et-leaves li{font-size:.9em;line-height:1.4;padding:2px 0 2px 8px;position:relative;}
+.et-leaves li::before{content:"🍃";position:absolute;left:-12px;font-size:.75em;top:4px;}
+.et-y{display:inline-block;font-weight:700;color:var(--tc);font-variant-numeric:tabular-nums;}
+@media (min-width:760px){
+  .et-trunk{padding:0 !important;}
+  .et-trunk::before{left:50%;margin-left:-2px;}
+  .et-br{width:50%;padding-right:26px;text-align:right;}
+  .et-br.et-r{margin-left:50%;padding:0 0 0 26px;text-align:left;}
+  .et-br::before{left:auto;right:4px;width:22px;}
+  .et-br::after{left:auto;right:-8px;}
+  .et-br.et-r::before{right:auto;left:4px;}
+  .et-br.et-r::after{right:auto;left:-8px;}
+  .et-br:not(.et-r) .et-leaves{border-left:0;border-right:2px dotted var(--tc);padding:0 12px 0 0 !important;}
+  .et-br:not(.et-r) .et-leaves li{padding:2px 8px 2px 0;}
+  .et-br:not(.et-r) .et-leaves li::before{left:auto;right:-12px;}
+  .et-br{margin-bottom:6px;}
+}
+.cs-easy{background:linear-gradient(180deg,#eef6ff,#f6f1ff);border:1px solid #d6defa;border-radius:12px;padding:10px 12px;margin:10px 0;}
+html.dark .cs-easy{background:linear-gradient(180deg,#1b2433,#221d30);border-color:#34405e;}
+.cs-easy-s{margin:0 0 8px;line-height:1.65;}
