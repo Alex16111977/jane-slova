@@ -725,3 +725,5 @@ html.dark .et-h1{--tc:#74d39c;} html.dark .et-h2{--tc:#e5ad50;} html.dark .et-h3
 .cs-easy{background:linear-gradient(180deg,#eef6ff,#f6f1ff);border:1px solid #d6defa;border-radius:12px;padding:10px 12px;margin:10px 0;}
 html.dark .cs-easy{background:linear-gradient(180deg,#1b2433,#221d30);border-color:#34405e;}
 .cs-easy-s{margin:0 0 8px;line-height:1.65;}
+.look-fs{min-width:44px;text-align:center;font-size:.85em;color:var(--sub);font-variant-numeric:tabular-nums;}
+.look-row button:disabled{opacity:.35;cursor:default;}

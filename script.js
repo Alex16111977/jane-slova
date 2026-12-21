@@ -319,18 +319,34 @@
   btn.type = 'button'; btn.className = 'look-btn'; btn.setAttribute('aria-label', 'Вигляд: шрифт і тема'); btn.textContent = 'Аа';
   var pan = document.createElement('div'); pan.className = 'look-pan';
   pan.innerHTML = '<p class="look-t">Вигляд</p>' +
-    '<div class="look-row"><span>Шрифт</span><button type="button" data-a="minus">А−</button><button type="button" data-a="plus">А+</button></div>' +
+    '<div class="look-row"><span>Шрифт</span><button type="button" data-a="minus">А−</button><span class="look-fs"></span><button type="button" data-a="plus">А+</button></div>' +
     '<div class="look-row"><span>Темна тема</span><button type="button" data-a="dark"></button></div>' +
     (parts.length ? '<div class="look-row"><span>Згортати частини тем</span><button type="button" data-a="fold"></button></div>' : '');
   document.body.appendChild(btn); document.body.appendChild(pan);
   function paint(){
     pan.querySelector('[data-a=dark]').textContent = get('lookDark', '0') === '1' ? '🌙 Увімк.' : '☀️ Вимк.';
     var f = pan.querySelector('[data-a=fold]'); if (f) f.textContent = get('lookFold', '1') === '1' ? 'Так' : 'Ні';
+    var n = +get('lookFont', '1');
+    pan.querySelector('.look-fs').textContent = Math.round((+FS[n] || 1) * 100) + '%';
+    pan.querySelector('[data-a=minus]').disabled = n <= 0;
+    pan.querySelector('[data-a=plus]').disabled = n >= FS.length - 1;
+  }
+  // the paragraph at the top of the screen stays there when the size or folding changes the page height
+  function anchorAt(){
+    for (var y = 70; y < innerHeight; y += 40) {
+      var el = document.elementFromPoint(innerWidth / 2, y);
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (el.closest('.look-pan, .look-btn, .side-nav, header, nav')) continue;
+      if (getComputedStyle(el).position === 'fixed') continue;
+      return el;
+    }
+    return null;
   }
   paint();
   btn.addEventListener('click', function(){ pan.classList.toggle('on'); });
   pan.addEventListener('click', function(e){
     var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+    var anc = anchorAt(), top0 = anc ? anc.getBoundingClientRect().top : 0;
     var f = +get('lookFont', '1');
     if (a === 'minus') set('lookFont', Math.max(0, f - 1));
     if (a === 'plus') set('lookFont', Math.min(FS.length - 1, f + 1));
@@ -341,6 +357,7 @@
       [].forEach.call(document.querySelectorAll('.lt-all'), function(b){ b.style.display = on ? '' : 'none'; });
     }
     applyLook(); paint();
+    if (anc) window.scrollBy({ top: anc.getBoundingClientRect().top - top0, left: 0, behavior: 'instant' });
   });
   document.addEventListener('click', function(e){ if (!pan.contains(e.target) && e.target !== btn) pan.classList.remove('on'); });
 })();
