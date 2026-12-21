@@ -218,3 +218,129 @@
     secs.forEach(function(s){ io.observe(s); });
   }
 })();
+
+/* Зручності читання: згорнуті частини тем, таблиці-картки на телефоні, час читання, менше жирного,
+   розмір шрифту й темна тема (вибір зберігається в телефоні) */
+(function(){
+  var root = document.documentElement;
+  function get(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  var FS = ['0.9', '1', '1.12', '1.25', '1.4'];
+  function applyLook(){
+    root.classList.toggle('dark', get('lookDark', '0') === '1');
+    root.style.setProperty('--fs', FS[+get('lookFont', '1')] || '1');
+  }
+  applyLook();
+
+  // 1. частини теми: «Навіщо» й «Головне» відкриті, решта — кнопками, що розгортаються
+  var foldOn = get('lookFold', '1') === '1';
+  var parts = [].slice.call(document.querySelectorAll('.lt > .lt-part'));
+  parts.forEach(function(p){
+    if (p.classList.contains('lt-why') || p.classList.contains('lt-key') || p.classList.contains('lt-tree')) return;
+    var label = p.querySelector(':scope > .lt-label');
+    if (!label) return;
+    var body = document.createElement('div');
+    body.className = 'lt-body';
+    while (label.nextSibling) body.appendChild(label.nextSibling);
+    p.appendChild(body);
+    p.classList.add('lt-foldable');
+    label.setAttribute('role', 'button');
+    label.setAttribute('tabindex', '0');
+    if (foldOn) fold(p, true);
+    body.addEventListener('beforematch', function(){ fold(p, false); });
+  });
+  function fold(p, shut){
+    p.classList.toggle('lt-shut', shut);
+    var b = p.querySelector(':scope > .lt-body');
+    if (!b) return;
+    if (shut) b.setAttribute('hidden', 'until-found'); else b.removeAttribute('hidden');
+  }
+  document.addEventListener('click', function(e){
+    var l = e.target.closest && e.target.closest('.lt-foldable > .lt-label');
+    if (l) { var p = l.parentNode; fold(p, !p.classList.contains('lt-shut')); return; }
+    var all = e.target.closest && e.target.closest('.lt-all');
+    if (all) {
+      var lt = all.nextElementSibling, ps = lt ? [].slice.call(lt.querySelectorAll(':scope > .lt-foldable')) : [];
+      var open = ps.some(function(p){ return p.classList.contains('lt-shut'); });
+      ps.forEach(function(p){ fold(p, !open); });
+      all.textContent = open ? '▴ Згорнути все' : '▾ Розгорнути все';
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.lt-foldable > .lt-label')) {
+      e.preventDefault(); e.target.click();
+    }
+  });
+  if (foldOn) [].forEach.call(document.querySelectorAll('.lt'), function(lt){
+    if (!lt.querySelector(':scope > .lt-foldable')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'lt-all'; b.textContent = '▾ Розгорнути все';
+    lt.parentNode.insertBefore(b, lt);
+  });
+  // посилання всередину згорнутої частини відкриває її
+  function openTarget(){
+    var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+    var t = document.getElementById(id), p = t && t.closest && t.closest('.lt-shut');
+    if (p) { fold(p, false); t.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openTarget); openTarget();
+
+  // 2. широкі таблиці на вузькому екрані стають картками
+  [].forEach.call(document.querySelectorAll('table'), function(t){
+    var head = t.querySelector('thead tr') || t.querySelector('tr');
+    if (!head || head.querySelectorAll('th').length < 3) return;
+    var names = [].map.call(head.children, function(c){ return c.textContent.trim(); });
+    [].forEach.call(t.querySelectorAll('tbody tr'), function(r){
+      if (r === head) return;
+      [].forEach.call(r.children, function(c, i){ if (names[i]) c.setAttribute('data-label', names[i]); });
+    });
+    t.classList.add('t-cards');
+  });
+
+  // 3. час читання й кількість завдань під назвою теми
+  [].forEach.call(document.querySelectorAll('section.block'), function(s){
+    var h = s.querySelector(':scope > h2'); if (!h || !s.querySelector('.lt, .zno-task')) return;
+    function wc(el){ return (el.textContent.match(/\S+/g) || []).length; }
+    var words = wc(s), tasks = s.querySelectorAll('.zno-task').length;
+    [].forEach.call(s.querySelectorAll('.zno-task, .lt-pics, .lt-cards'), function(x){ words -= wc(x); });
+    var min = Math.max(1, Math.round(words / 180));
+    var m = document.createElement('p'); m.className = 'read-meta';
+    m.textContent = '⏱ ~' + min + ' хв читання' + (tasks ? ' · ✅ ' + tasks + ' завдань для перевірки' : '');
+    h.insertAdjacentElement('afterend', m);
+  });
+
+  // 4. де в одному абзаці забагато жирного — жирний стає м'якшим, щоб око чіплялося за головне
+  [].forEach.call(document.querySelectorAll('.lt-part p, .lt-part li, .block > p'), function(el){
+    if (el.querySelectorAll('strong, b').length >= 4) el.classList.add('many-b');
+  });
+
+  // 5. кнопка «Аа»: розмір шрифту, темна тема, згортання частин
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'look-btn'; btn.setAttribute('aria-label', 'Вигляд: шрифт і тема'); btn.textContent = 'Аа';
+  var pan = document.createElement('div'); pan.className = 'look-pan';
+  pan.innerHTML = '<p class="look-t">Вигляд</p>' +
+    '<div class="look-row"><span>Шрифт</span><button type="button" data-a="minus">А−</button><button type="button" data-a="plus">А+</button></div>' +
+    '<div class="look-row"><span>Темна тема</span><button type="button" data-a="dark"></button></div>' +
+    (parts.length ? '<div class="look-row"><span>Згортати частини тем</span><button type="button" data-a="fold"></button></div>' : '');
+  document.body.appendChild(btn); document.body.appendChild(pan);
+  function paint(){
+    pan.querySelector('[data-a=dark]').textContent = get('lookDark', '0') === '1' ? '🌙 Увімк.' : '☀️ Вимк.';
+    var f = pan.querySelector('[data-a=fold]'); if (f) f.textContent = get('lookFold', '1') === '1' ? 'Так' : 'Ні';
+  }
+  paint();
+  btn.addEventListener('click', function(){ pan.classList.toggle('on'); });
+  pan.addEventListener('click', function(e){
+    var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+    var f = +get('lookFont', '1');
+    if (a === 'minus') set('lookFont', Math.max(0, f - 1));
+    if (a === 'plus') set('lookFont', Math.min(FS.length - 1, f + 1));
+    if (a === 'dark') set('lookDark', get('lookDark', '0') === '1' ? '0' : '1');
+    if (a === 'fold') {
+      var on = get('lookFold', '1') !== '1'; set('lookFold', on ? '1' : '0');
+      [].forEach.call(document.querySelectorAll('.lt-foldable'), function(p){ fold(p, on); });
+      [].forEach.call(document.querySelectorAll('.lt-all'), function(b){ b.style.display = on ? '' : 'none'; });
+    }
+    applyLook(); paint();
+  });
+  document.addEventListener('click', function(e){ if (!pan.contains(e.target) && e.target !== btn) pan.classList.remove('on'); });
+})();
