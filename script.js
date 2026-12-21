@@ -236,7 +236,7 @@
   var foldOn = get('lookFold', '1') === '1';
   var parts = [].slice.call(document.querySelectorAll('.lt > .lt-part'));
   parts.forEach(function(p){
-    if (p.classList.contains('lt-why') || p.classList.contains('lt-key') || p.classList.contains('lt-tree')) return;
+    if (p.classList.contains('lt-why') || p.classList.contains('lt-key') || p.classList.contains('lt-tree') || p.classList.contains('lt-map') || p.classList.contains('lt-war')) return;
     var label = p.querySelector(':scope > .lt-label');
     if (!label) return;
     var body = document.createElement('div');
